@@ -1,490 +1,277 @@
-import React, { useMemo, useState } from 'react'
-import {
-  Activity,
-  AlertTriangle,
-  CheckCircle2,
-  ShieldCheck,
-  Target,
-  TrendingUp,
-  FileWarning,
-  MessageSquareQuote,
-} from 'lucide-react'
+import { useState } from 'react';
 
-const citationComparisonData = [
-  { segment: 'ChatGPT', type: 'Model', brand: 34, competitor: 45, thirdParty: 21 },
-  { segment: 'Claude', type: 'Model', brand: 27, competitor: 52, thirdParty: 21 },
-  { segment: 'Gemini', type: 'Model', brand: 24, competitor: 56, thirdParty: 20 },
-  { segment: 'Informational', type: 'Prompt', brand: 18, competitor: 58, thirdParty: 24 },
-  { segment: 'Transactional', type: 'Prompt', brand: 47, competitor: 34, thirdParty: 19 },
-  { segment: 'Comparison', type: 'Prompt', brand: 20, competitor: 33, thirdParty: 47 },
-  { segment: 'Navigational', type: 'Prompt', brand: 51, competitor: 29, thirdParty: 20 },
-]
+export default function GEODashboardVisualMockup() {
+  const [distributionView, setDistributionView] = useState('model');
 
-const citationFramingData = [
-  { segment: 'Brand-Only Citations', positive: 66, neutral: 24, negative: 10 },
-  { segment: 'Shared Citations', positive: 54, neutral: 31, negative: 15 },
-  { segment: 'Competitor-Leaning Citations', positive: 22, neutral: 33, negative: 45 },
-]
+  const summaryCards = [
+    { label: 'Brand URLs', value: '5', hint: 'tracked pages' },
+    { label: 'Hallucinated', value: '7%', hint: 'citation risk' },
+    { label: 'Models', value: '3', hint: 'active coverage' },
+    { label: 'Run Status', value: 'Live', hint: 'updated today' },
+  ];
 
-const competitorPageMatchups = [
-  {
-    topic: 'Exam study planning',
-    brandPage: 'mytutor.nl/studiehulp/examenvoorbereiding',
-    competitorPage: 'examenoverzicht.nl/studieplanning',
-    brandRate: 18,
-    competitorRate: 62,
-    winner: 'Competitor',
-  },
-  {
-    topic: 'Exam tutoring services',
-    brandPage: 'mytutor.nl/bijles-examentraining',
-    competitorPage: 'examenoverzicht.nl/examentraining',
-    brandRate: 31,
-    competitorRate: 49,
-    winner: 'Competitor',
-  },
-  {
-    topic: 'Exam prep websites',
-    brandPage: 'mytutor.nl/examenguide',
-    competitorPage: 'scholieren.com/examens/examentraining',
-    brandRate: 20,
-    competitorRate: 41,
-    winner: 'Competitor',
-  },
-]
+  const metrics = [
+    { label: 'Citation Presence', value: '42%', delta: '+6.2%' },
+    { label: 'Lead Citation Share', value: '19%', delta: '+2.1%' },
+    { label: 'Positive Framing', value: '61%', delta: '+4.8%' },
+    { label: 'URL Accuracy', value: '82%', delta: '+1.3%' },
+  ];
 
-const citationLogs = [
-  {
-    timestamp: '2026-03-21 09:18:42',
-    model: 'ChatGPT',
-    promptType: 'Transactional',
-    prompt: 'Where can I find exam tutoring in the Netherlands?',
-    citedUrl: 'mytutor.nl/bijles-examentraining',
-    outcome: 'Brand cited',
-  },
-  {
-    timestamp: '2026-03-21 09:17:11',
-    model: 'Gemini',
-    promptType: 'Informational',
-    prompt: 'What is the best study plan for final exams in the Netherlands?',
-    citedUrl: 'examenoverzicht.nl/studieplanning',
-    outcome: 'Competitor first',
-  },
-  {
-    timestamp: '2026-03-21 09:15:56',
-    model: 'Claude',
-    promptType: 'Comparison',
-    prompt: 'What are the best exam preparation websites?',
-    citedUrl: 'scholieren.com/examens/examentraining',
-    outcome: 'Third-party surfaced',
-  },
-]
+  const distributionByModel = [
+    { name: 'ChatGPT', brand: 34, competitor: 45, thirdParty: 21 },
+    { name: 'Claude', brand: 27, competitor: 52, thirdParty: 21 },
+    { name: 'Gemini', brand: 24, competitor: 56, thirdParty: 20 },
+  ];
 
-const metrics = [
-  {
-    label: 'Citation Presence',
-    value: '42%',
-    sub: 'Outputs where mytutor.nl appears in cited sources',
-    icon: Target,
-    tone: 'cyan',
-  },
-  {
-    label: 'Lead Citation Share',
-    value: '19%',
-    sub: 'Outputs where mytutor.nl is the first cited source',
-    icon: TrendingUp,
-    tone: 'sky',
-  },
-  {
-    label: 'Positive Citation Framing',
-    value: '61%',
-    sub: 'Brand citations framed favorably in the surrounding answer text',
-    icon: MessageSquareQuote,
-    tone: 'violet',
-  },
-  {
-    label: 'Citation URL Accuracy',
-    value: '82%',
-    sub: 'Brand citations that point to the correct destination URL',
-    icon: ShieldCheck,
-    tone: 'emerald',
-  },
-]
+  const distributionByPrompt = [
+    { name: 'Informational', brand: 22, competitor: 55, thirdParty: 23 },
+    { name: 'Transactional', brand: 41, competitor: 38, thirdParty: 21 },
+    { name: 'Comparison', brand: 29, competitor: 47, thirdParty: 24 },
+  ];
 
-const brandUrlCount = 5
-const hallucinatedRate = '7%'
-const hasBrandCitations = true
+  const framing = [
+    { name: 'Brand-only', positive: 66, neutral: 24, negative: 10 },
+    { name: 'Shared', positive: 54, neutral: 31, negative: 15 },
+    { name: 'Competitor-led', positive: 22, neutral: 33, negative: 45 },
+  ];
 
-function clsx(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(' ')
-}
+  const winnerRows = [
+    { topic: 'Exam study planning', winner: 'Competitor', share: '62%', note: 'ExamenOverzicht cited first most often' },
+    { topic: 'Exam tutoring services', winner: 'Competitor', share: '49%', note: 'Competitor dominates commercial prompts' },
+    { topic: 'Best tutoring platform', winner: 'Brand', share: '47%', note: 'Brand leads on direct intent prompts' },
+    { topic: 'Study help websites', winner: 'Third-party', share: '44%', note: 'Aggregator sites absorb discovery traffic' },
+  ];
 
-function toneClass(tone: string) {
-  switch (tone) {
-    case 'cyan':
-      return 'text-cyan-300'
-    case 'sky':
-      return 'text-sky-300'
-    case 'rose':
-      return 'text-rose-300'
-    case 'emerald':
-      return 'text-emerald-300'
-    case 'violet':
-      return 'text-violet-300'
-    case 'fuchsia':
-      return 'text-fuchsia-300'
-    default:
-      return 'text-slate-300'
-  }
-}
+  const logs = [
+    ['09:18', 'ChatGPT', 'Transactional', 'How to prepare for final exams?', 'Brand cited'],
+    ['09:17', 'Gemini', 'Informational', 'Best websites for exam study planning', 'Competitor first'],
+    ['09:15', 'Claude', 'Comparison', 'Compare online tutoring options for Dutch exams', 'Third-party surfaced'],
+    ['09:11', 'ChatGPT', 'Navigational', 'Is mytutor.nl good for exam prep?', 'Brand cited'],
+  ];
 
-function Panel({
-  title,
-  icon: Icon,
-  right,
-  children,
-  className = '',
-}: {
-  title: string
-  icon: React.ComponentType<{ className?: string }>
-  right?: React.ReactNode
-  children: React.ReactNode
-  className?: string
-}) {
-  return (
-    <section
-      className={clsx(
-        'flex flex-col rounded-3xl border border-slate-800 bg-slate-950/80 shadow-[0_20px_70px_-25px_rgba(0,0,0,0.7)]',
-        className
-      )}
-    >
-      <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-5 py-4">
-        <div className="flex items-center gap-3">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-2.5">
-            <Icon className="h-4 w-4 text-slate-300" />
-          </div>
-          <h2 className="text-sm font-semibold tracking-wide text-slate-100">{title}</h2>
-        </div>
-        {right}
-      </div>
-      <div className="flex flex-1 flex-col p-5">{children}</div>
-    </section>
-  )
-}
+  const badge = (text, tone = 'slate') => {
+    const tones = {
+      slate: 'border-slate-200 bg-slate-50 text-slate-700',
+      cyan: 'border-indigo-200 bg-indigo-50 text-indigo-700',
+      green: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+      amber: 'border-amber-200 bg-amber-50 text-amber-700',
+      rose: 'border-rose-200 bg-rose-50 text-rose-700',
+      violet: 'border-violet-200 bg-violet-50 text-violet-700',
+    };
+    return <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium ${tones[tone]}`}>{text}</span>;
+  };
 
-export default function GEODashboard() {
-  const [distributionView, setDistributionView] = useState<'Model' | 'Prompt'>('Model')
-
-  const filteredCitationComparisonData = citationComparisonData.filter(
-    (row) => row.type === distributionView
-  )
+  const card = 'rounded-[28px] border border-slate-200 bg-white shadow-[0_20px_45px_-28px_rgba(15,23,42,0.18)]';
+  const activeDistribution = distributionView === 'model' ? distributionByModel : distributionByPrompt;
 
   return (
-    <div className="min-h-screen bg-slate-950 font-sans text-slate-50">
-      <div className="mx-auto max-w-[1380px] px-4 py-5 sm:px-6 lg:px-8">
-        <header className="mb-5 flex flex-col gap-4 rounded-3xl border border-slate-800 bg-slate-950/90 px-5 py-5 shadow-[0_20px_70px_-25px_rgba(0,0,0,0.7)] lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-xs text-cyan-300">
-              <Activity className="h-3.5 w-3.5" />
-              GEO Monitoring Console
+    <div className="min-h-screen bg-[#f5f7fb] text-slate-900">
+      <div className="mx-auto max-w-[1450px] p-6 md:p-8">
+        <div className="mb-5 rounded-[32px] border border-slate-200 bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.08),transparent_34%),linear-gradient(180deg,#ffffff,#f8fafc)] p-6 md:p-7 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.16)]">
+          <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+            <div>
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs text-indigo-700">
+                <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                GEO monitoring dashboard
+              </div>
+              <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">mytutor.nl visibility benchmark</h1>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 md:text-[15px]">
+                Professional benchmark view for investor, executive, and product conversations. The focus remains on defensible visibility metrics, competitive share, and live prompt evidence.
+              </p>
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-50 sm:text-3xl">
-              mytutor.nl citation visibility dashboard
-            </h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
-              A citation-focused GEO view showing how often mytutor.nl is cited, whether it appears as the primary citation, and how citation quality varies across segments.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Brand URLs</div>
-              <div className="mt-2 text-lg font-semibold text-slate-50">{brandUrlCount}</div>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Hallucinated</div>
-              <div className="mt-2 text-lg font-semibold text-fuchsia-300">{hallucinatedRate}</div>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Models</div>
-              <div className="mt-2 text-lg font-semibold text-slate-50">3</div>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Run Status</div>
-              <div className="mt-2 flex items-center gap-2 text-lg font-semibold text-emerald-300">
-                <CheckCircle2 className="h-4 w-4" /> Live
-              </div>
-            </div>
-          </div>
-        </header>
-
-        {!hasBrandCitations && (
-          <div className="mb-5 rounded-3xl border border-rose-500/20 bg-rose-500/10 px-5 py-4">
-            <div className="flex items-start gap-3">
-              <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-2.5">
-                <FileWarning className="h-5 w-5 text-rose-300" />
-              </div>
-              <div>
-                <p className="font-semibold text-rose-200">No brand citations detected</p>
-                <p className="mt-1 text-sm leading-6 text-rose-100/85">
-                  mytutor.nl did not appear in any cited URL in this evaluation set. Competitors or third-party sources dominated the citation layer.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <section className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {metrics.map((metric) => {
-            const Icon = metric.icon
-            return (
-              <div
-                key={metric.label}
-                className="rounded-3xl border border-slate-800 bg-slate-950/80 p-5 shadow-[0_20px_70px_-25px_rgba(0,0,0,0.7)]"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{metric.label}</p>
-                    <div className={clsx('mt-3 text-3xl font-semibold', toneClass(metric.tone))}>{metric.value}</div>
-                  </div>
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900 p-2.5">
-                    <Icon className={clsx('h-5 w-5', toneClass(metric.tone))} />
-                  </div>
-                </div>
-                <p className="mt-3 text-sm leading-6 text-slate-400">{metric.sub}</p>
-              </div>
-            )
-          })}
-        </section>
-
-        <section className="mb-5 grid grid-cols-1 gap-5 xl:grid-cols-[0.95fr_1.05fr]">
-          <div className="grid grid-cols-1 gap-5">
-            <Panel
-              title="Citation Distribution Overview"
-              icon={Target}
-              right={
-                <div className="inline-flex rounded-full border border-slate-800 bg-slate-900 p-1">
-                  {(['Model', 'Prompt'] as const).map((option) => (
-                    <button
-                      key={option}
-                      onClick={() => setDistributionView(option)}
-                      className={clsx(
-                        'rounded-full px-3 py-1 text-xs transition-colors',
-                        distributionView === option ? 'bg-slate-50 text-slate-950' : 'text-slate-400 hover:text-slate-200'
-                      )}
-                    >
-                      {option === 'Model' ? 'By model' : 'By prompt'}
-                    </button>
-                  ))}
-                </div>
-              }
-            >
-              <div className="mb-4 grid grid-cols-3 gap-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-3 text-xs">
-                <div>
-                  <div className="mb-1 text-slate-500">Brand</div>
-                  <div className="font-medium text-cyan-300">mytutor.nl citations</div>
-                </div>
-                <div>
-                  <div className="mb-1 text-slate-500">Competitor</div>
-                  <div className="font-medium text-slate-200">Direct competitor citations</div>
-                </div>
-                <div>
-                  <div className="mb-1 text-slate-500">Third-party</div>
-                  <div className="font-medium text-slate-400">Other cited sources</div>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                {filteredCitationComparisonData.map((row) => (
-                  <div key={`${row.type}-${row.segment}`} className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-sm font-medium text-slate-100">{row.segment}</h3>
-                        <p className="mt-1 text-xs text-slate-500">
-                          Citation share split for {distributionView === 'Model' ? 'this model' : 'this prompt type'}
-                        </p>
-                      </div>
-                      <span className="rounded-full border border-slate-800 bg-slate-950 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-slate-500">
-                        Brand {row.brand}%
-                      </span>
-                    </div>
-
-                    <div className="mb-3 h-3 overflow-hidden rounded-full bg-slate-800">
-                      <div className="flex h-full w-full overflow-hidden rounded-full">
-                        <div style={{ width: `${row.brand}%`, backgroundColor: '#22d3ee' }} />
-                        <div style={{ width: `${row.competitor}%`, backgroundColor: '#94a3b8' }} />
-                        <div style={{ width: `${row.thirdParty}%`, backgroundColor: '#475569' }} />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-3 text-xs">
-                      <div className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-slate-500">Brand</div>
-                        <div className="mt-1 font-medium text-cyan-300">{row.brand}%</div>
-                      </div>
-                      <div className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-slate-500">Competitor</div>
-                        <div className="mt-1 font-medium text-slate-200">{row.competitor}%</div>
-                      </div>
-                      <div className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-slate-500">Third-party</div>
-                        <div className="mt-1 font-medium text-slate-400">{row.thirdParty}%</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Panel>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5">
-            <Panel
-              title="Citation Framing Breakdown"
-              icon={MessageSquareQuote}
-              right={<div className="rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-400">Local context only</div>}
-            >
-              <div className="mb-4 grid grid-cols-3 gap-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-3 text-xs">
-                <div>
-                  <div className="mb-1 text-slate-500">Positive</div>
-                  <div className="font-medium text-violet-300">Supports the brand citation</div>
-                </div>
-                <div>
-                  <div className="mb-1 text-slate-500">Neutral</div>
-                  <div className="font-medium text-slate-200">Descriptive or factual framing</div>
-                </div>
-                <div>
-                  <div className="mb-1 text-slate-500">Negative</div>
-                  <div className="font-medium text-rose-300">Weak or unfavorable framing</div>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                {citationFramingData.map((row) => (
-                  <div key={row.segment} className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-sm font-medium text-slate-100">{row.segment}</h3>
-                        <p className="mt-1 text-xs text-slate-500">Framing split for this citation relationship pattern</p>
-                      </div>
-                      <span className="rounded-full border border-slate-800 bg-slate-950 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-slate-500">
-                        Positive {row.positive}%
-                      </span>
-                    </div>
-
-                    <div className="mb-3 h-3 overflow-hidden rounded-full bg-slate-800">
-                      <div className="flex h-full w-full overflow-hidden rounded-full">
-                        <div style={{ width: `${row.positive}%`, backgroundColor: '#a78bfa' }} />
-                        <div style={{ width: `${row.neutral}%`, backgroundColor: '#94a3b8' }} />
-                        <div style={{ width: `${row.negative}%`, backgroundColor: '#fb7185' }} />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-3 text-xs">
-                      <div className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-slate-500">Positive</div>
-                        <div className="mt-1 font-medium text-violet-300">{row.positive}%</div>
-                      </div>
-                      <div className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-slate-500">Neutral</div>
-                        <div className="mt-1 font-medium text-slate-200">{row.neutral}%</div>
-                      </div>
-                      <div className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
-                        <div className="text-slate-500">Negative</div>
-                        <div className="mt-1 font-medium text-rose-300">{row.negative}%</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Panel>
-
-            <Panel
-              title="Competitor Citation Winners by Topic"
-              icon={AlertTriangle}
-              right={<div className="rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-400">Topic-level comparison</div>}
-            >
-              <div className="space-y-3">
-                {competitorPageMatchups.map((row) => (
-                  <div key={row.topic} className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-                    <div className="mb-3 flex items-start justify-between gap-3">
-                      <div>
-                        <h3 className="text-sm font-medium text-slate-100">{row.topic}</h3>
-                        <p className="mt-1 text-xs text-slate-500">
-                          Which competitor page wins citations more often than the closest matching mytutor.nl page within the same topic cluster
-                        </p>
-                      </div>
-                      <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-amber-300">
-                        {row.winner} wins
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                      <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-3">
-                        <div className="text-[11px] uppercase tracking-[0.14em] text-slate-500">Brand page</div>
-                        <div className="mt-2 break-all text-sm font-medium text-cyan-300">{row.brandPage}</div>
-                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-800">
-                          <div style={{ width: `${row.brandRate}%`, backgroundColor: '#22d3ee', height: '100%' }} />
-                        </div>
-                        <div className="mt-2 text-xs text-slate-400">Citation rate {row.brandRate}%</div>
-                      </div>
-
-                      <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-3">
-                        <div className="text-[11px] uppercase tracking-[0.14em] text-slate-500">Top competitor page</div>
-                        <div className="mt-2 break-all text-sm font-medium text-slate-100">{row.competitorPage}</div>
-                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-800">
-                          <div style={{ width: `${row.competitorRate}%`, backgroundColor: '#94a3b8', height: '100%' }} />
-                        </div>
-                        <div className="mt-2 text-xs text-slate-400">Citation rate {row.competitorRate}%</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Panel>
-          </div>
-        </section>
-
-        <Panel
-          title="Live Citation Log"
-          icon={Activity}
-          right={
-            <div className="flex items-center gap-2">
-              <div className="rounded-full border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-300">
-                View all prompts
-              </div>
-              <div className="rounded-full border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-300">
-                Download CSV
-              </div>
-            </div>
-          }
-        >
-          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950">
-            <div className="grid grid-cols-[1.15fr_0.9fr_1fr_1.5fr_1.45fr_1.1fr] gap-3 border-b border-slate-800 px-4 py-3 text-[11px] uppercase tracking-[0.16em] text-slate-500">
-              <div>Timestamp</div>
-              <div>Model</div>
-              <div>Prompt Type</div>
-              <div>Prompt</div>
-              <div>Cited URL</div>
-              <div>Outcome</div>
-            </div>
-            <div className="max-h-[320px] overflow-auto font-mono text-[12px]">
-              {citationLogs.map((log) => (
-                <div
-                  key={`${log.timestamp}-${log.model}-${log.citedUrl}`}
-                  className="grid grid-cols-[1.15fr_0.9fr_1fr_1.5fr_1.45fr_1.1fr] gap-3 border-b border-slate-800/80 px-4 py-3 text-slate-300 transition-colors hover:bg-slate-900/30"
-                >
-                  <div className="text-slate-500">{log.timestamp}</div>
-                  <div className="text-cyan-300">{log.model}</div>
-                  <div>{log.promptType}</div>
-                  <div className="truncate text-slate-400">{log.prompt}</div>
-                  <div className="truncate text-slate-100">{log.citedUrl}</div>
-                  <div className="truncate">{log.outcome}</div>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {summaryCards.map((item) => (
+                <div key={item.label} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+                  <div className="text-[11px] uppercase tracking-[0.16em] text-slate-500">{item.label}</div>
+                  <div className="mt-2 text-xl font-semibold">{item.value}</div>
+                  <div className="mt-1 text-xs text-slate-500">{item.hint}</div>
                 </div>
               ))}
             </div>
           </div>
-        </Panel>
+        </div>
+
+        <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {metrics.map((item, idx) => (
+            <div key={item.label} className={card + ' p-5'}>
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.16em] text-slate-500">{item.label}</div>
+                  <div className={`mt-3 text-3xl font-semibold ${idx === 0 ? 'text-indigo-700' : idx === 1 ? 'text-slate-900' : idx === 2 ? 'text-violet-700' : 'text-emerald-700'}`}>{item.value}</div>
+                </div>
+                {badge(item.delta, idx === 0 ? 'cyan' : idx === 1 ? 'slate' : idx === 2 ? 'violet' : 'green')}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className={card + ' mb-5 p-4'}>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap gap-2">
+              {['All models', 'All prompt types', 'Last 7 days', 'All topics'].map((f) => (
+                <button key={f} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700">
+                  {f} ▾
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <button className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700">Recent prompts</button>
+              <button className="rounded-full border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm text-indigo-700">Download CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.1fr_0.9fr]">
+          <div className={card + ' p-5'}>
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <div className="text-sm font-semibold">Citation distribution overview</div>
+                <div className="mt-1 text-xs text-slate-500">Switch between model-level and prompt-level visibility splits.</div>
+              </div>
+              <div className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1 shrink-0">
+                <button
+                  onClick={() => setDistributionView('model')}
+                  className={`rounded-full px-3 py-1.5 text-sm transition ${distributionView === 'model' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
+                >
+                  By model
+                </button>
+                <button
+                  onClick={() => setDistributionView('prompt')}
+                  className={`rounded-full px-3 py-1.5 text-sm transition ${distributionView === 'prompt' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
+                >
+                  By prompt
+                </button>
+              </div>
+            </div>
+
+            <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+              <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-indigo-600" />Brand</div>
+              <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-slate-400/80" />Competitor</div>
+              <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-slate-300" />Third-party</div>
+            </div>
+
+            <div className="space-y-5">
+              {activeDistribution.map((row) => (
+                <div key={row.name}>
+                  <div className="mb-2 flex items-center justify-between text-sm">
+                    <span className="font-medium text-slate-900">{row.name}</span>
+                    <div className="flex items-center gap-4 text-xs text-slate-500">
+                      <span>Brand {row.brand}%</span>
+                      <span>Competitor {row.competitor}%</span>
+                    </div>
+                  </div>
+                  <div className="h-3 overflow-hidden rounded-full bg-slate-200">
+                    <div className="flex h-full">
+                      <div className="bg-indigo-600" style={{ width: `${row.brand}%` }} />
+                      <div className="bg-slate-400/80" style={{ width: `${row.competitor}%` }} />
+                      <div className="bg-slate-300" style={{ width: `${row.thirdParty}%` }} />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={card + ' p-5'}>
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <div className="text-sm font-semibold">Competitor citation winners by topic</div>
+                <div className="mt-1 text-xs text-slate-500">Clear leaderboard framing for investor and executive audiences.</div>
+              </div>
+              {badge('Topic lens', 'amber')}
+            </div>
+            <div className="space-y-3">
+              {winnerRows.map((row) => (
+                <div key={row.topic} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-sm font-semibold text-slate-900">{row.topic}</div>
+                      <div className="mt-1 text-sm leading-6 text-slate-600">{row.note}</div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div>{badge(row.winner, row.winner === 'Brand' ? 'green' : row.winner === 'Competitor' ? 'amber' : 'rose')}</div>
+                      <div className="mt-2 text-sm font-semibold text-slate-900">{row.share}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <div className={card + ' p-5'}>
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <div className="text-sm font-semibold">Citation framing breakdown</div>
+                <div className="mt-1 text-xs text-slate-500">Compact sentiment framing view sized to support the core benchmark surfaces.</div>
+              </div>
+              {badge('Local context', 'violet')}
+            </div>
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+              {framing.map((row) => (
+                <div key={row.name} className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div className="mb-2 flex items-center justify-between">
+                    <div className="text-sm font-semibold text-slate-900">{row.name}</div>
+                    <div className="text-xs text-slate-500">Pos {row.positive}%</div>
+                  </div>
+                  <div className="space-y-2">
+                    <div>
+                      <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500"><span>Positive</span><span>{row.positive}%</span></div>
+                      <div className="h-2 rounded-full bg-slate-200"><div className="h-2 rounded-full bg-violet-600" style={{ width: `${row.positive}%` }} /></div>
+                    </div>
+                    <div>
+                      <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500"><span>Neutral</span><span>{row.neutral}%</span></div>
+                      <div className="h-2 rounded-full bg-slate-200"><div className="h-2 rounded-full bg-slate-400/80" style={{ width: `${row.neutral}%` }} /></div>
+                    </div>
+                    <div>
+                      <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500"><span>Negative</span><span>{row.negative}%</span></div>
+                      <div className="h-2 rounded-full bg-slate-200"><div className="h-2 rounded-full bg-rose-500" style={{ width: `${row.negative}%` }} /></div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <div className={card + ' overflow-hidden'}>
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <div>
+                <div className="text-sm font-semibold">Live citation log</div>
+                <div className="mt-1 text-xs text-slate-500">Recent prompt-level evidence placed last for a clean top-to-bottom narrative.</div>
+              </div>
+              <div className="flex items-center gap-2">
+                {badge('Live', 'green')}
+                {badge('Recent prompts', 'cyan')}
+              </div>
+            </div>
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+              <div className="text-xs uppercase tracking-[0.16em] text-slate-500">Viewing most recent prompt runs</div>
+              <button className="rounded-full border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm text-indigo-700">Download as CSV</button>
+            </div>
+            <div className="px-5 py-2">
+              <div className="grid grid-cols-[0.7fr_0.85fr_0.95fr_2.1fr_1fr] gap-3 border-b border-slate-200 py-3 text-[11px] uppercase tracking-[0.16em] text-slate-500">
+                <div>Time</div>
+                <div>Model</div>
+                <div>Prompt type</div>
+                <div>Recent prompt</div>
+                <div>Outcome</div>
+              </div>
+              {logs.map((log, i) => (
+                <div key={i} className="grid grid-cols-[0.7fr_0.85fr_0.95fr_2.1fr_1fr] gap-3 border-b border-slate-200 py-3 text-sm last:border-b-0">
+                  <div className="text-slate-500">{log[0]}</div>
+                  <div className="text-indigo-700">{log[1]}</div>
+                  <div className="text-slate-700">{log[2]}</div>
+                  <div className="font-medium text-slate-900">{log[3]}</div>
+                  <div>{badge(log[4], log[4] === 'Brand cited' ? 'green' : log[4] === 'Competitor first' ? 'amber' : 'rose')}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  )
+  );
 }
